@@ -3,7 +3,21 @@ const calculator=document.querySelector('#calculator')
 const storageKey='md-demo.trips.v3'
 const planner=offlinePlanner
 let collection=newCollection(),persistent=true
-try{collection=JSON.parse(localStorage.getItem(storageKey))||collection}catch{persistent=false}
+function validThread(thread){
+  return thread?.fields && typeof thread.fields==='object' && !Array.isArray(thread.fields)
+    && Array.isArray(thread.history) && thread.history.every(pair=>
+      Array.isArray(pair) && pair.length===2 && pair.every(value=>typeof value==='string'))
+}
+try{
+  const saved=JSON.parse(localStorage.getItem(storageKey))
+  if(saved!==null){
+    if(saved.version===3 && Array.isArray(saved.trips) && Number.isInteger(saved.active)
+      && saved.trips[saved.active] && saved.trips.every(trip=>
+        typeof trip?.name==='string' && ['road','air'].includes(trip.mode)
+        && validThread(trip.road) && validThread(trip.air))) collection=saved
+    else persistent=false
+  }
+}catch{persistent=false}
 let state=collection.trips[collection.active]
 function switchTrip(){
   state=collection.trips[collection.active]
@@ -35,7 +49,7 @@ function repaint(){
   const mode=state.mode,road=mode==='road',session=state[mode]
   const b={...initial(mode),...session.fields}
   const r=planner.compute(mode,b,travelTools)
-  try{localStorage.setItem(storageKey,JSON.stringify(collection))}catch{persistent=false}
+  if(persistent) try{localStorage.setItem(storageKey,JSON.stringify(collection))}catch{persistent=false}
   const intro=road?'I’ve sketched a Fernwick cabin weekend with sample defaults. Tell me about your group, stops and budget.':'I’m comparing FEN–MST, MST–FEN and GLN–BAY. Give me your route, dates and points.'
   const chips=road?['4 people, 2 nights, $900 total','Rainy day','Scenic stop','Leave at 1pm','Skip the stop','Max 2 hours driving']:['FEN to MST, 20 kg, 30000 points','No bag','Nonstop only','2032-10-08 to 2032-10-12','2 cents']
   root.innerHTML=`<div class="library">
@@ -47,7 +61,7 @@ function repaint(){
   ${session.history.map(([q,a])=>`<div class="mine">${escapeText(q)}</div><div>${escapeText(a)}</div>`).join('')}</div>
   <div class="chips">${chips.map(c=>'<button>'+c+'</button>').join('')}</div>
   <form id="send"><textarea aria-label="Trip message" maxlength="350" required placeholder="Tell me what to change…" rows="2"></textarea><button aria-label="Send">↑</button></form>
-  <small>${persistent?'Auto-saved in this browser':'Storage unavailable'} · Use sample details only</small>
+  <small>${persistent?'Auto-saved in this browser':'Trips are temporary. Saved data unavailable or incompatible.'} · Use sample details only</small>
   <a href="#current">View current plan ↓</a></div>
   <section id="current">${road?roadView(b,r):`<p>Balance ${num(b.balance)} pts · ${b.value}¢ · ${b.kg} kg · ${money(b.budget)} limit · ${b.hours}h max · ${b.split?b.buffer+' min connection':'Nonstop'} · ${b.start} – ${b.end}</p>`+render(b,r)+'<button id="advanced">Open full calculator</button>'}</section></div>`
   root.querySelector('#trips').onchange=e=>{collection.active=Number(e.target.value);switchTrip()}

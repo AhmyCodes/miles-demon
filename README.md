@@ -39,3 +39,7 @@ python3 smoke.py
 ```
 
 See [ROADMAP.md](ROADMAP.md) for the next milestones. License unspecified.
+
+## Sprint 3 storage recovery
+
+If the saved collection cannot be read or has an incompatible structure, the planner opens a temporary sample and leaves the original trip data untouched. Changes in that session disappear on reload. The calculator uses separate storage.
