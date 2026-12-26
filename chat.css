@@ -1,0 +1,38 @@
+[hidden]{display:none!important}
+#workspace,header{max-width:1290px;margin:auto;padding:16px 24px}
+#workspace{padding-top:0}
+.layout,.panels{display:grid;grid-template-columns:370px minmax(0,1fr);gap:25px}
+.panels{grid-template-columns:1.35fr 1fr}
+nav,.chips,#send,.line{display:flex;gap:6px}
+nav{margin-bottom:15px}
+nav button,.chips button{width:auto;border-radius:30px;margin:0;padding:8px 15px;background:white;color:#235449;border:1px solid #d4e0d9}
+nav button[aria-pressed=true],.chips button:hover{background:#193e38;color:white}
+#clear{margin-left:auto;background:none;border:none}
+.talk,.panels>div{background:white;border:1px solid #dce4dd;padding:20px;border-radius:20px;min-width:0}
+.talk{align-self:start}
+.talk h2,.panels h2{margin:0 0 3px}
+#messages{height:320px;overflow:auto;margin:15px 0;overflow-wrap:anywhere}
+#messages>div{background:#f1f5f2;padding:12px;margin:0 14px 12px 0;border-radius:14px 14px 14px 2px;font-size:14px}
+#messages .mine{margin-left:auto;margin-right:0;max-width:88%;width:fit-content;background:#214c44;color:white;border-radius:14px 14px 2px 14px}
+.chips{flex-wrap:wrap}
+.chips button{font-size:12px;padding:6px 9px}
+#send{margin:14px 0 6px;padding:8px;border-radius:14px;align-items:center}
+textarea{border:none;flex:1;min-width:0;font:16px system-ui;resize:none}
+#send button{margin:0;width:42px;height:42px;border-radius:50%;font-size:22px;padding:0;background:#dafa83;color:#163930}
+.panels{margin-top:16px;gap:14px}
+.event strong{display:block;font-size:11px;letter-spacing:2px;color:#32735f;margin:14px 0 5px}
+time{display:inline-block;width:54px;font-size:13px;color:#44746d}
+.event small{margin:1px 0 9px 54px;display:block}
+.line{justify-content:space-between;border-bottom:1px solid #e3eae5;padding:9px 0;margin:0}
+.line+ p:not(.line){margin-top:12px}
+.talk a{display:none}
+#current h1{font-size:clamp(24px,3vw,38px)}
+@media(max-width:1070px){.panels{grid-template-columns:1fr}.metrics{gap:5%}}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.talk a{display:block;color:#235449;margin-top:8px}#messages{height:210px}#workspace{padding:10px}nav button{font-size:13px;padding:8px}.talk{padding:14px}header{padding:12px}}
+.library{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.library select{max-width:300px;margin:0;padding:9px}
+.library button{margin:0;width:auto;white-space:nowrap;padding:9px}
+#remove{background:none;border:none;color:#7b4240}
+@media(max-width:520px){.library button{font-size:12px;padding:7px}}
+.talk,#messages,.layout>*{min-width:0} @media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr)}}
+.library button{flex:none}.library select{flex:1;min-width:0}

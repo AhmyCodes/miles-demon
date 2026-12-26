@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Miles Demon · Trip workspace</title>
+<link rel="stylesheet" href="style.css">
+<header><strong><i>✈</i> Miles Demon</strong><span>● &nbsp; Synthetic demo &nbsp; / &nbsp; No live inventory</span></header>
+<main id="calculator" hidden>
+<form id="brief">
+<h2>Trip brief</h2>
+<p>One way · 1 traveler · USD</p>
+<div class="grid">
+<label>From<select name="from"><option>FEN</option><option>MST</option><option>GLN</option></select></label>
+<label>To<select name="to"><option>MST</option><option>FEN</option><option>BAY</option></select></label>
+<label>Earliest<input required name="start" type="date" value="2032-10-08"></label>
+<label>Latest<input required name="end" type="date" value="2032-10-08"></label>
+<label>Checked kg<input required name="kg" type="number" min="0" max="23" value="20"></label>
+<label>Cash limit ($)<input required name="budget" type="number" min="0" max="100000" value="600"></label>
+<label>Bank points<input required name="balance" type="number" min="0" max="10000000" value="30000"></label>
+<label>Value (¢/pt)<input required name="value" type="number" min="0" max="100" step=".01" value="1.5"></label>
+<label>Max hours<input required name="hours" type="number" min="1" max="48" value="9"></label>
+<label>Min layover (min)<input required name="buffer" type="number" min="0" max="1440" value="180"></label>
+</div>
+<label><input type="checkbox" name="split" checked> Allow self-transfers</label>
+<label>Food preference<select name="food"><option>Unspecified</option><option>No pork</option><option>Halal required</option></select></label>
+<button type="button" id="save">Save brief on this device</button>
+<button type="reset">Reset & forget</button>
+<small id="status" role="status"></small>
+</form>
+<section id="result" aria-live="polite"></section>
+</main>
+<link rel="stylesheet" href="chat.css"><div id="workspace"></div><script src="fixtures.js"></script><script src="engine.js"></script><script src="app.js"></script>
+<script src="planner.js"></script><script src="trips.js"></script><script src="chat.js"></script></html>
