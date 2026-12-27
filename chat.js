@@ -1,23 +1,8 @@
 const root=document.querySelector('#workspace')
 const calculator=document.querySelector('#calculator')
-const storageKey='md-demo.trips.v3'
 const planner=offlinePlanner
 let collection=newCollection(),persistent=true
-function validThread(thread){
-  return thread?.fields && typeof thread.fields==='object' && !Array.isArray(thread.fields)
-    && Array.isArray(thread.history) && thread.history.every(pair=>
-      Array.isArray(pair) && pair.length===2 && pair.every(value=>typeof value==='string'))
-}
-try{
-  const saved=JSON.parse(localStorage.getItem(storageKey))
-  if(saved!==null){
-    if(saved.version===3 && Array.isArray(saved.trips) && Number.isInteger(saved.active)
-      && saved.trips[saved.active] && saved.trips.every(trip=>
-        typeof trip?.name==='string' && ['road','air'].includes(trip.mode)
-        && validThread(trip.road) && validThread(trip.air))) collection=saved
-    else persistent=false
-  }
-}catch{persistent=false}
+try{collection=loadTrips(localStorage)}catch{persistent=false}
 let state=collection.trips[collection.active]
 function switchTrip(){
   state=collection.trips[collection.active]
@@ -47,23 +32,24 @@ function follow(mode,fields){
 }
 function repaint(){
   const mode=state.mode,road=mode==='road',session=state[mode]
-  const b={...initial(mode),...session.fields}
-  const r=planner.compute(mode,b,travelTools)
+  const timeline=mode==='timeline'
+  const b=timeline?null:{...initial(mode),...session.fields}
+  const r=timeline?buildTimeline(state):planner.compute(mode,b,travelTools)
   if(persistent) try{localStorage.setItem(storageKey,JSON.stringify(collection))}catch{persistent=false}
-  const intro=road?'I’ve sketched a Fernwick cabin weekend with sample defaults. Tell me about your group, stops and budget.':'I’m comparing FEN–MST, MST–FEN and GLN–BAY. Give me your route, dates and points.'
-  const chips=road?['4 people, 2 nights, $900 total','Rainy day','Scenic stop','Leave at 1pm','Skip the stop','Max 2 hours driving']:['FEN to MST, 20 kg, 30000 points','No bag','Nonstop only','2032-10-08 to 2032-10-12','2 cents']
+  const intro=timeline?'I combined this trip’s flight and road settings. The group shares one points balance. Try changing the pickup time or swapping the stop.':road?'I’ve sketched a Fernwick cabin weekend with sample defaults. Tell me about your group, stops and budget.':'I’m comparing FEN–MST, MST–FEN and GLN–BAY. Give me your route, dates and points.'
+  const chips=timeline?['Two people','Switch to gallery','Scenic stop','Add dinner','Remove dinner','Pickup at 8am','No bag']:road?['4 people, 2 nights, $900 total','Rainy day','Scenic stop','Leave at 1pm','Skip the stop','Max 2 hours driving']:['FEN to MST, 20 kg, 30000 points','No bag','Nonstop only','2032-10-08 to 2032-10-12','2 cents']
   root.innerHTML=`<div class="library">
   <select aria-label="Saved trips" id="trips">${collection.trips.map((trip,i)=>'<option value="'+i+'" '+(i===collection.active?'selected':'')+'>'+escapeText(trip.name)+'</option>').join('')}</select>
   <button id="add">+ New trip</button><button id="remove">Delete trip</button></div>
-  <nav><button data-mode="road" aria-pressed="${road}">Road trip</button><button data-mode="air" aria-pressed="${!road}">Flights & points</button><button id="clear">Reset trip</button></nav>
+  <nav><button data-mode="timeline" aria-pressed="${timeline}">Timeline</button><button data-mode="road" aria-pressed="${road}">Road trip</button><button data-mode="air" aria-pressed="${mode==='air'}">Flights & points</button><button id="clear">Reset trip</button></nav>
   <div class="layout"><div class="talk"><h2>Trip chat</h2><small>Scripted demo · snapshot 2032-10-01 UTC</small>
-  <div id="messages" role="log"><div>${intro} ${follow(mode,{})[1]}</div>
+  <div id="messages" role="log"><div>${intro} ${timeline?'':follow(mode,{})[1]}</div>
   ${session.history.map(([q,a])=>`<div class="mine">${escapeText(q)}</div><div>${escapeText(a)}</div>`).join('')}</div>
   <div class="chips">${chips.map(c=>'<button>'+c+'</button>').join('')}</div>
   <form id="send"><textarea aria-label="Trip message" maxlength="350" required placeholder="Tell me what to change…" rows="2"></textarea><button aria-label="Send">↑</button></form>
   <small>${persistent?'Auto-saved in this browser':'Trips are temporary. Saved data unavailable or incompatible.'} · Use sample details only</small>
   <a href="#current">View current plan ↓</a></div>
-  <section id="current">${road?roadView(b,r):`<p>Balance ${num(b.balance)} pts · ${b.value}¢ · ${b.kg} kg · ${money(b.budget)} limit · ${b.hours}h max · ${b.split?b.buffer+' min connection':'Nonstop'} · ${b.start} – ${b.end}</p>`+render(b,r)+'<button id="advanced">Open full calculator</button>'}</section></div>`
+  <section id="current">${timeline?timelineView(r):road?roadView(b,r):`<p>Balance ${num(b.balance)} pts · ${b.value}¢ · ${b.kg} kg · ${money(b.budget)} limit · ${b.hours}h max · ${b.split?b.buffer+' min connection':'Nonstop'} · ${b.start} – ${b.end}</p>`+render(b,r)+'<button id="advanced">Open full calculator</button>'}</section></div>`
   root.querySelector('#trips').onchange=e=>{collection.active=Number(e.target.value);switchTrip()}
   root.querySelector('#add').onclick=()=>{
     const name=prompt('Name this local trip')
@@ -71,17 +57,17 @@ function repaint(){
     try{addJourney(collection,name);switchTrip()}catch(error){alert(error.message)}
   }
   root.querySelector('#remove').onclick=()=>{
-    if(confirm('Delete this trip and its two chats?')){removeJourney(collection);switchTrip()}
+    if(confirm('Delete this trip and its chats?')){removeJourney(collection);switchTrip()}
   }
   const messages=root.querySelector('#messages')
   messages.scrollTop=messages.scrollHeight
   root.querySelectorAll('[data-mode]').forEach(el=>el.onclick=()=>{state.mode=el.dataset.mode;repaint()})
-  root.querySelector('#clear').onclick=()=>{if(confirm('Remove both chats and their preferences from this browser?')){collection.trips[collection.active]=newJourney(state.name);switchTrip()}}
+  root.querySelector('#clear').onclick=()=>{if(confirm('Remove all chats for this trip and their preferences from this browser?')){collection.trips[collection.active]=newJourney(state.name);switchTrip()}}
   root.querySelectorAll('.chips button').forEach(el=>el.onclick=()=>submit(el.textContent))
   const box=root.querySelector('textarea')
   box.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit(box.value)}}
   root.querySelector('form').onsubmit=e=>{e.preventDefault();submit(box.value)}
-  if(!road) root.querySelector('#advanced').onclick=()=>{
+  if(mode==='air') root.querySelector('#advanced').onclick=()=>{
     for(const [name,value] of Object.entries(b)){
       const field=form.elements[name]
       if(name==='split') field.checked=value
@@ -102,6 +88,20 @@ function submit(input){
     state[state.mode].history.push([q,'Planning only. No booking, payment, message or transfer was made.'])
     state[state.mode].history=state[state.mode].history.slice(-30)
     return repaint()
+  }
+  if(state.mode==='timeline'){
+    let reply
+    try{
+      reviseTimeline(state,q,planner)
+      const model=buildTimeline(state)
+      const price=model.total===null?'Total unknown.':money(model.total)+' total.'
+      reply=[price,...model.issues].join(' ')
+    }catch(error){reply=error.message}
+    state.timeline.history.push([q,reply])
+    state.timeline.history=state.timeline.history.slice(-30)
+    repaint()
+    root.querySelector('textarea').focus({preventScroll:true})
+    return
   }
   state.mode=next
   const mode=state.mode,session=state[mode]

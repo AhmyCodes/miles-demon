@@ -32,14 +32,34 @@ Run the following with Node 24 and Python 3.12. For the browser checks keep the 
 
 ```sh
 node test.cjs
+node --test timeline.test.cjs
 python3 -m pip install playwright==1.62.0
 python3 -m playwright install chromium
 python3 chat_test.py
+python3 timeline_test.py
 python3 smoke.py
 ```
 
 See [ROADMAP.md](ROADMAP.md) for the next milestones. License unspecified.
 
-## Sprint 3 storage recovery
+## Storage recovery
 
 If the saved collection cannot be read or has an incompatible structure, the planner opens a temporary sample and leaves the original trip data untouched. Changes in that session disappear on reload. The calculator uses separate storage.
+
+## Timeline demo
+
+Open **Timeline** on a fresh sample. Send each phrase separately.
+
+| Message | Expected result |
+|---|---|
+| Two people | $896 cash and 20,000 points for two fares, one car and the two-night ground plan |
+| Switch to gallery | $912 after $24 of tickets replace $8 parking |
+| Add dinner | $912 known subtotal and an unknown total until dinner is priced |
+| No bag | A separate-ticket flight arrives too late for the pickup buffer |
+| Pickup at 8am | Pickup conflict clears. Separate-ticket risk remains |
+
+The timeline reads the active journey's air and road settings. Edits update those settings. Road party size scales fares. The per-person flight cash ceiling still applies, the bank balance is shared equally, and the road budget is compared against the group's combined known spend. The same offer is used for all travelers. The flight tab continues to compare a single traveler. Unpriced items never certify affordability.
+
+Every synthetic airport connects to the same fictional loop. Flight departures use 22:00 local time, fixed offsets without daylight saving, and the next calendar morning for pickup. The demo assumes a 45-minute airport buffer, one hour to Fernwick and a flat $90 shared car. The itinerary ends in Fernwick without a return flight. The cabin is the lodging fixture. No overnight airport accommodation is included. The optional dinner is an extra charge separate from groceries. Times and prices are unverified. Chat recognizes limited patterns, including “check out at 12pm” and “skip the stop”. Check each edit.
+
+Version 4 validates stored overrides and adds a timeline thread per journey. The previous collection is removed only after a new copy is written and read back successfully. Avoid editing the same collection in several tabs. Calculator storage is unchanged.

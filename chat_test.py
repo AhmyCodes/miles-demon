@@ -62,6 +62,7 @@ with sync_playwright() as p:
         page.evaluate("window.scrollTo(0,0)")
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         for broken in ['{', '{"version":3,"trips":[],"active":0}']:
+            page.evaluate("localStorage.removeItem('md-demo.trips.v4')")
             page.evaluate("v => localStorage.setItem('md-demo.trips.v3', v)", broken)
             page.reload()
             assert "Trips are temporary" in page.inner_text("#workspace")

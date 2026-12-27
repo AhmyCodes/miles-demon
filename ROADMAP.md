@@ -9,16 +9,16 @@
 
 ## Next decisions
 
-1. Add a single trip timeline spanning flights, ground transport, hotels, dining and activities. Version schemas and migrate local state. Add opt-in device-only preferences with per-trip overrides, undo and full erasure. Record source, observed time, expiry and uncertainty for every claim.
+1. Extend the existing cabin timeline to hotel alternatives. Add opt-in device-only preferences with per-trip overrides, undo and full erasure. Record source, observed time, expiry and uncertainty for every claim.
 2. Replace the pattern parser behind a validated intent contract when authorized. A model may propose fields and read-only tool requests. Code must validate constraints, resolve ambiguity, compute prices and reject unauthorized actions. Expand synthetic evaluations for negation, time zones, duplicate stops, missing prices and stale data.
 3. Review provider licensing, attribution, retention, geographic coverage, pricing and spending limits before enabling maps, live search or any paid integration. Use a backend with server-only secrets, minimal fields, redacted logs and consent for new data sharing. Never send entire histories by default.
 4. Require fresh evidence and explicit separate approvals for each future booking, payment, transfer or notification. Bind approval to the exact itinerary revision and terms. Reconcile receipts before retrying.
 
 ## Delivery sequence
 
-### Sprint 4 — One timeline per trip
+### Sprint 4 — One timeline per trip (implemented with fixtures)
 
-Start with a read-only projection of the existing road and air plans. Give each leg a stable ID, local time zone, start, end and cost owner. Connect arrival to pickup and hotel check-in. Flag impossible transfers and show missing prices as unknown. Keep the version 3 data until a version 4 migration succeeds.
+timeline.js derives stable legs from road and air settings. timeline-view.js displays local times, shared and per-traveler charges, conflicts and incomplete prices. trips.js validates version 3 before migrating to version 4.
 
 Release when a two-person flight plus a shared car and two hotel nights produces one reconciled total. Changing the flight must update conflicts without duplicating costs. Test reload, a cross-midnight arrival and failed migration.
 

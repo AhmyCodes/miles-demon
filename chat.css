@@ -36,3 +36,10 @@ time{display:inline-block;width:54px;font-size:13px;color:#44746d}
 @media(max-width:520px){.library button{font-size:12px;padding:7px}}
 .talk,#messages,.layout>*{min-width:0} @media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr)}}
 .library button{flex:none}.library select{flex:1;min-width:0}
+nav{flex-wrap:wrap}
+.agenda{background:white;border-radius:16px;padding:0 16px}
+.agenda>div{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #e1ebe4}
+.agenda>div:last-child{border:0}
+.agenda>div>div:last-child{text-align:right;min-width:82px}
+.agenda small{display:block;margin:3px 0 0}
+#current .hero+p,#current aside+p{margin:15px 0}
