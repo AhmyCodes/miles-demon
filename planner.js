@@ -1,59 +1,69 @@
 // Read-only, replaceable snapshot providers. All times in local minutes.
 const travelTools = Object.freeze({
   flights: offers,
+  connection: () => ({rental:90,desk:45,access:60,dinner:null}),
   drive: () => ({out:180, back:165, fuel:54, tolls:12}),
   stops: () => [
     {name:'Pine Bluff overlook',open:480,close:1020,minutes:45,parking:8,ticket:0,inside:false},
     {name:'Forest history gallery',open:600,close:960,minutes:60,parking:0,ticket:12,inside:true}
   ],
-  stay: () => ({name:'Birch Hollow cabin',night:240,cleaning:60,checkIn:900,close:1200}),
+  stay: () => ({name:'Birch Hollow cabin',night:240,cleaning:60,checkIn:900,close:1200,checkOut:11}),
   meal: () => ({name:'Cedar kitchen',open:660,close:900,price:18,minutes:60})
 })
 const clock=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')
 function roadPlan(b,tools=travelTools){
   const drive=tools.drive(),stay=tools.stay(),meal=tools.meal()
   const items=[],warnings=[]
-  const add=(day,time,name,note)=>items.push({day,time,name,note})
+  const add=(id,day,time,name,note,minutes)=>items.push({id,day,time,name,note,minutes})
   let t=b.hour*60
-  add(1,t,'Leave Fernwick','One car · 90 min to the valley')
+  add('drive',1,t,'Leave Fernwick','One car · 90 min to the valley')
   t+=90
   const stop=tools.stops().find(s=>s.inside===b.indoor)
   const visit=!b.skip && Math.max(t,stop.open)+stop.minutes<=stop.close
   if(visit){
     t=Math.max(t,stop.open)
-    add(1,t,stop.name,stop.minutes+' min · closes '+clock(stop.close)+' · '+(stop.parking?'$8 parking':'free parking'))
+    add('stop',1,t,stop.name,stop.minutes+' min · closes '+clock(stop.close)+' · '+(stop.parking?'$8 parking':'free parking'),stop.minutes)
     t+=stop.minutes
   }else if(!b.skip) warnings.push('Stop omitted because the visit would run past closing.')
   t+=30
   const dine=Math.max(t,meal.open)+meal.minutes<=meal.close
   if(dine){
     t=Math.max(t,meal.open)
-    add(1,t,meal.name,'60 min · '+(b.halal?'halal requested':'standard menu')+' · closes 15:00 · free parking')
+    add('meal',1,t,meal.name,'60 min · '+(b.halal?'halal requested':'standard menu')+' · closes 15:00 · free parking',meal.minutes)
     t+=meal.minutes
   }else{
     warnings.push('Kitchen closed for this timing. Bring a meal.')
-    add(1,t,'Packed meal break','30 min · free rest area')
+    add('meal',1,t,'Packed meal break','30 min · free rest area',30)
     t+=30
   }
   t=Math.max(stay.checkIn,t+60)
   if(t>stay.close) warnings.push('Arrival misses 20:00 check-in. Leave earlier to make this trip feasible.')
-  add(1,t,stay.name,t>stay.close?'Check-in unavailable':'Parking included · check-in 15:00–20:00')
-  for(let d=2;d<=b.nights;d++) add(d,600,'Cabin day','Indoor games and a shared dinner')
-  add(b.nights+1,600,'Check out','Drive 2h 45m back to Fernwick')
-  add(b.nights+1,600+drive.back,'Fernwick','End of loop')
+  add('stay',1,t,stay.name,t>stay.close?'Check-in unavailable':'Parking included · check-in 15:00–20:00')
+  for(let d=2;d<=b.nights;d++) add('day',d,600,'Cabin day','Indoor games and a shared dinner')
+  add('return',b.nights+1,600,'Check out','Drive 2h 45m back to Fernwick')
+  add('end',b.nights+1,600+drive.back,'Fernwick','End of loop')
+  // Stable cost keys keep the timeline independent of display labels.
+  const ledger={
+    stay:stay.night*b.nights+stay.cleaning,
+    drive:drive.fuel+drive.tolls,
+    parking:visit?stop.parking:0,
+    tickets:visit?stop.ticket*b.people:0,
+    meal:(dine?meal.price:8)*b.people,
+    food:24*b.people*b.nights
+  }
   const costs={
-    ['Cabin × '+b.nights+' + cleaning']:stay.night*b.nights+stay.cleaning,
-    'Fuel + tolls':drive.fuel+drive.tolls,
-    'Parking':visit?stop.parking:0,
-    'Entry tickets':visit?stop.ticket*b.people:0,
-    [dine?'Lunch':'Packed meals']:(dine?meal.price:8)*b.people,
-    'Other groceries':24*b.people*b.nights
+    ['Cabin × '+b.nights+' + cleaning']:ledger.stay,
+    'Fuel + tolls':ledger.drive,
+    'Parking':ledger.parking,
+    'Entry tickets':ledger.tickets,
+    [dine?'Lunch':'Packed meals']:ledger.meal,
+    'Other groceries':ledger.food
   }
   const total=Object.values(costs).reduce((x,y)=>x+y,0)
   const limit=b.cap*(b.each?b.people:1)
   if(b.maxDrive<drive.out) warnings.push('The outbound drive exceeds your daily driving limit.')
   if(b.halal) warnings.push('Halal status unverified. Confirm ingredients and preparation or pack food.')
-  return {items,costs,total,limit,warnings,drive,blocked:t>stay.close||b.maxDrive<drive.out||total>limit}
+  return {items,costs,ledger,total,limit,warnings,drive,blocked:t>stay.close||b.maxDrive<drive.out||total>limit}
 }
 
 function initial(mode){
