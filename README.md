@@ -1,6 +1,29 @@
 # Miles Demon
 
-An offline travel planning prototype with named trips, a scripted travel chat and a deterministic points calculator. All routes, names, schedules, pricing and availability are synthetic. Airport codes are placeholders. The displayed snapshot date and offer ages are simulated. No external travel services, model, bookings or payments.
+**Should I pay cash or use miles for this flight?**
+
+A cash fare might be in one tab, an award seat in another, and the transfer rules in a third. Even after finding the same flight twice, I still have to work out how many credit card miles it takes, what I’ll pay in fees, and whether the seat is still available.
+
+I’m building Miles Demon to do that research in one place. The long-term goal is a personal travel companion that helps me go from a trip idea to a complete itinerary. The first goal is narrower. Search once and see cash and reward options side by side for the flights I’d actually take.
+
+## What I want to see
+
+Illustrative example for one traveler, one way, with equivalent fare conditions. These are fictional quotes.
+
+| Flight | Cash fare | Airline award | Capital One miles needed | Cash avoided |
+|---|---:|---:|---:|---:|
+| 8:15 AM · nonstop | $265 | 12,000 points + $15 | 20,000 | $250 |
+| 1:40 PM · nonstop | $210 | No matching quote | Unknown | — |
+
+At an assumed 5:3 transfer ratio and zero airline balance, the morning award saves 1.25¢ per Capital One mile against that same flight. If either departure works, the afternoon cash fare changes the decision. Taking the morning award would save $195 against that alternative, or about 0.98¢ per mile.
+
+Each quote should show its source and when it was checked. Missing award data should never be presented as proof that a flight is sold out.
+
+## What works today
+
+Sprint 3 is an offline prototype. It includes a points calculator, named trips, scripted chat and a road planner. All routes, prices, schedules, availability and timestamps are simulated. The comparison above is a design example. The app does not yet search live fares, access loyalty accounts, book flights or transfer points.
+
+The [flight research roadmap](ROADMAP.md) explains how we’ll test the first real comparison. Work on the broader itinerary planner is paused.
 
 ## Run locally
 
